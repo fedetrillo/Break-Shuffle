@@ -1,0 +1,13 @@
+{
+  "name": "break-shuffle",
+  "private": true,
+  "version": "0.3.0",
+  "type": "module",
+  "description": "Break Shuffle, a LUNA Add On by Fede Trillo",
+  "scripts": {
+    "serve": "ua-builder serve",
+    "pack": "ua-builder pack"
+  },
+  "author": "Fede Trillo <fedetrillo@gmail.com>",
+  "license": "SEE LICENSE IN LICENSE"
+}

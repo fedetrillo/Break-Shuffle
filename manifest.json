@@ -1,0 +1,27 @@
+{
+  "package_name": "Break Shuffle",
+  "id": "com.fedetrillo.breakshuffle",
+  "title": "Break Shuffle",
+  "name": "Break Shuffle",
+  "version": "0.3.0",
+  "manufacturer": "Fede Trillo",
+  "contact": "fedetrillo@gmail.com",
+  "description": "Rearrange a drum break step by step, like a sample-offset envelope (beta). Pick 8, 16 or 32 steps, draw which slice plays on each step, pitch (tone only, tempo stays) or reverse any hit by hand or at random, and listen to it in a loop. Break Shuffle then builds the result on a new track, consolidated into one clip. Your original track is never touched. Alt-click the version number to send us a report.",
+  "categories": [
+    "Editing",
+    "Create"
+  ],
+  "icon": "icon.png",
+  "sdk_version": "3.1.2",
+  "min_luna_version": "3.1.2",
+  "engines": [
+    "luna"
+  ],
+  "html": "index.html",
+  "target": "window",
+  "floating": true,
+  "show_with_session": true,
+  "width": 920,
+  "height": 700,
+  "unload_on_close": true
+}

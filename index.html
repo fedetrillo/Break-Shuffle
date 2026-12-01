@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Break Shuffle</title>
+  <style>
+    :root, [data-theme="dark"] {
+      --plate: #17191d; --panel: #202328; --panel2: #2a2e35; --well: #121417; --edge: #2f333a; --line: #2a2e34;
+      --text: #ecebe6; --dim: #868b94; --silk: #b9bdc5; --cell: #2a2e35; --beat: #33383f; --diag: #3c424b; --off: #5b616b;
+      --acc: #6cc7ff; --acc2: #6cc7ff; --ink: #0f1a22; --ok: #7fd9a4; --bad: #ff8a80; color-scheme: dark;
+    }
+    [data-theme="grey"] {
+      --plate: #4a4e55; --panel: #555a62; --panel2: #5d626a; --well: #41454b; --edge: #6a6f78; --line: #60656d;
+      --text: #f4f3ef; --dim: #c4c7cc; --silk: #dfe1e5; --cell: #626770; --beat: #6b7079; --diag: #767c86; --off: #8a9098;
+      --ok: #a3ecc0; --bad: #ffb3a8;
+    }
+    [data-color="yellow"] { --acc: #ffd23f; --acc2: #ffd23f; --ink: #1f1600; }
+    [data-color="orange"] { --acc: #ffa94d; --acc2: #ffa94d; --ink: #1f0c00; }
+    [data-color="red"]    { --acc: #ff6b6b; --acc2: #ff6b6b; --ink: #1f0508; }
+    [data-color="green"]  { --acc: #2ee6a6; --acc2: #2ee6a6; --ink: #0b1a10; }
+    [data-color="blue"]   { --acc: #6cc7ff; --acc2: #6cc7ff; --ink: #0f1a22; }
+    [data-color="pink"]   { --acc: #ff86c8; --acc2: #ff86c8; --ink: #1f0612; }
+    [data-color="purple"] { --acc: #c08bff; --acc2: #c08bff; --ink: #12081f; }
+    [data-theme="grey"][data-color="yellow"] { --acc: #ffdc66; --acc2: #ffdc66; }
+    [data-theme="grey"][data-color="orange"] { --acc: #ffbd73; --acc2: #ffbd73; }
+    [data-theme="grey"][data-color="red"]    { --acc: #ff8f8f; --acc2: #ff8f8f; }
+    [data-theme="grey"][data-color="green"]  { --acc: #5ff0bd; --acc2: #5ff0bd; }
+    [data-theme="grey"][data-color="blue"]   { --acc: #8ad5ff; --acc2: #8ad5ff; }
+    [data-theme="grey"][data-color="pink"]   { --acc: #ffa6d6; --acc2: #ffa6d6; }
+    [data-theme="grey"][data-color="purple"] { --acc: #d4adff; --acc2: #d4adff; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body { background: var(--plate); color: var(--text); font: 12.5px/1.3 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; user-select: none; -webkit-font-smoothing: antialiased; overflow: hidden; }
+    button, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+    svg { display: block; }
+    select { background: var(--well); border: 1px solid var(--edge); border-radius: 8px; padding: 3px 7px; font-weight: 700; font-size: 12px; }
+    .lbl { color: var(--dim); font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .grow { flex: 1; min-width: 0; }
+    .row { display: flex; align-items: center; gap: 8px; flex: none; min-width: 0; }
+
+    h1 { margin: 0 2px 0 0; font-size: 15px; white-space: nowrap; display: flex; align-items: baseline; gap: 5px; }
+    h1 small { color: var(--dim); font-size: 10.5px; font-weight: 600; cursor: default; }
+    .beta { font-size: 9px; font-weight: 900; background: #ffc34d; color: #141619; border-radius: 4px; padding: 1px 5px; cursor: help; flex: none; }
+    .pill { display: flex; align-items: center; gap: 6px; min-width: 0; background: var(--panel); border: 1px solid var(--edge); border-radius: 999px; padding: 3px 12px; white-space: nowrap; overflow: hidden; }
+    .pill b { font-weight: 800; overflow: hidden; text-overflow: ellipsis; }
+    .pill span { color: var(--dim); overflow: hidden; text-overflow: ellipsis; }
+    #help { display: flex; align-items: center; gap: 6px; height: 28px; border: 1px solid var(--edge); background: var(--well); border-radius: 9px; padding: 0 10px 0 6px; font-weight: 800; font-size: 12px; color: var(--silk); flex: none; }
+    #help b { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--edge); color: var(--text); font-size: 10.5px; }
+    .colors { position: relative; flex: none; }
+    #colorBtn { width: 30px; height: 28px; border-radius: 9px; border: 1px solid var(--edge); background: var(--well); display: grid; place-items: center; padding: 0; }
+    #colorBtn i, .sw { width: 14px; height: 14px; border-radius: 50%; background: var(--acc); display: block; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+    #colorBtn.open { border-color: var(--acc); }
+    .menu { position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; width: 150px; padding: 5px; background: var(--panel2); border: 1px solid var(--edge); border-radius: 12px; box-shadow: 0 16px 40px rgba(0,0,0,.45); display: flex; flex-direction: column; }
+    .menu[hidden] { display: none; }
+    .menu button { display: flex; align-items: center; gap: 9px; border: 0; background: none; padding: 5px 8px; border-radius: 7px; font-weight: 700; font-size: 12px; text-align: left; }
+    .menu button:hover { background: var(--well); }
+    .menu button span { flex: 1; }
+    .menu button svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+    .menu button.on svg { visibility: visible; }
+    .theme { display: flex; background: var(--well); border: 1px solid var(--edge); border-radius: 9px; padding: 2px; flex: none; }
+    .theme button { width: 26px; height: 22px; border: 0; border-radius: 7px; background: none; display: grid; place-items: center; padding: 0; color: var(--dim); }
+    .theme button.on { background: var(--panel2); color: var(--text); }
+    .theme svg { width: 12px; height: 12px; }
+
+    .seg { display: inline-flex; background: var(--well); border: 1px solid var(--edge); border-radius: 8px; padding: 2px; flex: none; }
+    .seg button { border: 0; background: none; border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 800; color: var(--dim); }
+    .seg button.on { background: var(--panel2); color: var(--text); }
+    .chk { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 11.5px; color: var(--silk); white-space: nowrap; cursor: pointer; flex: none; }
+    .chk input { accent-color: var(--acc); margin: 0; }
+    #per { color: var(--dim); font-weight: 700; font-size: 11.5px; white-space: nowrap; }
+
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; flex: none; min-width: 0; }
+    .card .head { display: flex; justify-content: space-between; gap: 8px; }
+    .strip { display: grid; gap: 2px; }
+    .strip .sl { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+    .strip svg { width: 100%; height: 40px; background: var(--well); border-radius: 4px; }
+    .strip.res svg { height: 30px; }
+    .strip .n { font-size: 10px; font-weight: 800; color: var(--off); font-variant-numeric: tabular-nums; }
+    .strip .on .n { color: var(--text); }
+    .wf { fill: var(--off); }
+    .on .wf, .res .wf { fill: var(--acc); }
+
+    .gridcard { flex: 1 1 0; min-height: 0; flex-direction: row; gap: 8px; }
+    #rowNames { display: grid; gap: 2px; padding-top: 38px; width: 48px; flex: none; }
+    #rowNames span { font-size: 10px; color: var(--dim); text-align: right; font-weight: 700; white-space: nowrap; overflow: hidden; display: flex; align-items: center; justify-content: flex-end; }
+    .gwrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; min-height: 0; }
+    #stepNums { display: grid; gap: 2px; height: 16px; flex: none; }
+    #stepNums span { font-size: 10px; font-weight: 800; text-align: center; color: var(--dim); font-variant-numeric: tabular-nums; }
+    #stepNums span.moved { color: var(--acc); }
+    #grid { flex: 1; min-height: 0; display: grid; gap: 2px; touch-action: none; cursor: pointer; }
+    #grid i { display: block; border-radius: 3px; background: var(--cell); min-height: 0; }
+    #grid i.beat { background: var(--beat); }
+    #grid i.diag { background: var(--diag); }
+    #grid i.on { background: var(--acc); }
+    #grid i:hover { outline: 1px solid var(--silk); }
+    .dense #grid, .dense #rowNames, .dense #stepNums, .dense #dice, .dense #pitch { gap: 1px; }
+    #grid i.now { box-shadow: inset 0 0 0 2px var(--text); }
+    #stepNums span.now { color: var(--text); }
+    #dice { display: grid; gap: 2px; height: 18px; flex: none; }
+    #dice button { border: 0; background: none; padding: 0; color: var(--dim); display: grid; place-items: center; border-radius: 4px; min-width: 0; }
+    #dice button:hover { color: var(--acc); background: var(--well); }
+    #dice svg { width: 12px; height: 12px; }
+    .dense #dice svg { width: 9px; height: 9px; }
+    .pitchcard { display: flex; flex-direction: row; gap: 8px; align-items: stretch; }
+    .btn.sm { padding: 2px 8px; font-size: 11px; }
+    #pitchSpan { font-size: 11px; padding: 1px 4px; }
+    .pitchside { width: 48px; flex: none; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 2px; }
+    .pitchside .lbl { font-size: 10.5px; }
+    .pitchside small { color: var(--dim); font-size: 9.5px; font-weight: 700; }
+    #pitch { flex: 1; min-width: 0; display: grid; gap: 2px; height: 54px; touch-action: none; cursor: ns-resize; }
+    #pitch .pc { position: relative; background: var(--well); border-radius: 3px; min-width: 0; }
+    #pitch .pc::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--edge); }
+    #pitch .pb { position: absolute; left: 15%; right: 15%; background: var(--acc); border-radius: 2px; }
+    #pitch .pv { position: absolute; left: 0; right: 0; font-size: 9px; font-weight: 800; text-align: center; color: var(--text); pointer-events: none; }
+    .pitchtools { display: flex; flex-direction: column; gap: 4px; flex: none; justify-content: center; }
+    .pitchtools .btn { padding: 3px 8px; font-size: 11px; }
+    .pitchtools select { font-size: 11px; padding: 2px 4px; }
+    #revRow { display: grid; gap: 2px; height: 18px; flex: none; }
+    #revRow button { border: 1px solid var(--edge); background: var(--well); border-radius: 4px; padding: 0; color: var(--dim); display: grid; place-items: center; min-width: 0; }
+    #revRow button.on { background: var(--acc); border-color: var(--acc); color: var(--ink); }
+    #revRow svg { width: 10px; height: 10px; }
+    .dense #revRow { gap: 1px; } .dense #revRow svg { width: 7px; height: 7px; }
+    #pitch { height: 44px; flex: none; }
+    #listen { display: inline-flex; align-items: center; gap: 6px; }
+    #listen svg { width: 11px; height: 11px; }
+    #listen.on { border-color: var(--acc); color: var(--acc); }
+    .empty { flex: 1; display: grid; place-items: center; color: var(--dim); font-weight: 700; text-align: center; padding: 20px; background: var(--panel); border-radius: 10px; line-height: 1.5; }
+    .empty[hidden], .card[hidden] { display: none; }
+
+    .btn { background: var(--panel); border: 1px solid var(--edge); border-radius: 8px; padding: 6px 11px; font-weight: 800; font-size: 12px; white-space: nowrap; flex: none; }
+    .btn:hover:not(:disabled) { border-color: var(--silk); }
+    .btn:disabled { opacity: .4; cursor: default; }
+    .btn.main { border: 0; background: var(--acc); color: var(--ink); font-weight: 900; padding: 7px 16px; }
+    .btn.acc { border: 0; background: var(--acc); color: var(--ink); }
+    .pair { display: inline-flex; flex: none; } .pair .btn:first-child { border-radius: 8px 0 0 8px; } .pair .btn:last-child { border-radius: 0 8px 8px 0; margin-left: -1px; }
+    .status { color: var(--dim); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status.ok { color: var(--ok); } .status.bad { color: var(--bad); }
+    .foot { display: flex; justify-content: space-between; gap: 12px; color: var(--dim); font-size: 11.5px; flex: none; }
+    .foot span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #safe { color: var(--ok); flex: none; }
+    .toast { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); z-index: 60; background: var(--panel2); color: var(--text); border: 1px solid var(--acc); border-radius: 10px; padding: 9px 16px; font-weight: 800; box-shadow: 0 10px 30px rgba(0,0,0,.45); max-width: 90%; text-align: center; }
+    .toast[hidden] { display: none; }
+    @media (max-width: 860px) { #help span { display: none; } #help { padding: 0 6px; } .foot #tip { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="row">
+    <h1>Break Shuffle <small id="ver"></small></h1><span class="beta" id="beta">BETA</span>
+    <div class="pill grow" id="pill"><b id="clipName"></b><span id="clipInfo"></span></div>
+    <button id="help"></button>
+    <div class="colors"><button id="colorBtn" aria-haspopup="true"><i></i></button><div class="menu" id="colorMenu" hidden></div></div>
+    <div class="theme">
+      <button data-t="dark" id="tDark"><svg viewBox="0 0 16 16"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"/></svg></button>
+      <button data-t="grey" id="tGrey"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
+    </div>
+    <select id="lang"></select>
+  </div>
+
+  <div class="row" id="settings">
+    <span class="lbl" id="stepsLabel"></span><span class="seg" id="steps"></span><span id="per"></span>
+    <span class="lbl" id="byLabel"></span><span class="seg" id="by"></span>
+    <span class="lbl" id="fadeLabel"></span><select id="fade"><option value="0">0 ms</option><option value="2">2 ms</option><option value="5">5 ms</option><option value="10">10 ms</option></select>
+    <span style="width:6px"></span><label class="chk" id="consBox"><input type="checkbox" id="cons"><span id="consLabel"></span></label>
+    <span class="grow"></span>
+  </div>
+
+  <div class="empty" id="empty" hidden></div>
+
+  <div class="card" id="origCard">
+    <div class="head"><span class="lbl" id="origTitle"></span><span class="lbl" id="origNote"></span></div>
+    <div class="strip" id="orig"></div>
+  </div>
+
+  <div class="card gridcard" id="gridCard">
+    <div id="rowNames"></div>
+    <div class="gwrap"><div id="stepNums"></div><div id="dice"></div><div id="grid" role="grid"></div></div>
+  </div>
+
+  <div class="card" id="pitchCard">
+    <div class="head" style="align-items:center">
+      <span class="lbl" id="pitchTitle"></span>
+      <span class="row" style="gap:4px"><button class="btn sm" id="revRandom"></button><button class="btn sm" id="revClear"></button><span style="width:10px"></span><button class="btn sm" id="pitchRandom"></button><select id="pitchSpan"><option value="2">±2</option><option value="5">±5</option><option value="7">±7</option><option value="12">±12</option></select><button class="btn sm" id="pitchZero">0</button></span>
+    </div>
+    <div class="pitchcard">
+      <div class="pitchside"><span class="lbl" id="revLabel" style="height:18px;display:flex;align-items:center"></span><span class="lbl" id="pitchLabel" style="margin-top:8px"></span><small id="pitchHint"></small></div>
+      <div class="gwrap"><div id="revRow"></div><div id="pitch"></div></div>
+    </div>
+  </div>
+
+  <div class="card" id="resCard">
+    <div class="head"><span class="lbl" id="resTitle"></span><span class="lbl" id="resNote"></span></div>
+    <div class="strip res" id="res"></div>
+  </div>
+
+  <div class="row">
+    <button class="btn" id="pStraight"></button>
+    <button class="btn" id="pReverse"></button>
+    <button class="btn" id="pStutter"></button>
+    <button class="btn acc" id="pRandom"></button>
+    <span class="pair"><button class="btn" id="pLeft">←</button><button class="btn" id="pRight">→</button></span>
+    <span class="status grow" id="status" role="status"></span>
+    <button class="btn" id="listen"></button>
+    <button class="btn" id="undo"></button>
+    <button class="btn main" id="apply"></button>
+  </div>
+  <div class="foot"><span id="tip"></span><span id="safe"></span></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="vendor/luna.global.js"></script>
+  <script src="closeout.js"></script>
+  <script src="copy.js"></script>
+  <script src="winfit.js"></script>
+  <script src="tour.js"></script>
+  <script src="i18n.js"></script>
+  <script src="shuffle.js"></script>
+  <script src="player.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
